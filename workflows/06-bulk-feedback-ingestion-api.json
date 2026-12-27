@@ -1,0 +1,311 @@
+{
+  "name": "Bulk Feedback Ingestion API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "bulk-feedback-ingestion",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e4ec80a9-e89d-4b95-a6df-412dc4774e5d",
+      "name": "Receive Bulk Feedback",
+      "webhookId": "fbd69246-c344-4068-8656-bd1edb29d42c",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OstdRQ3v9ALn3JX6",
+          "name": "SignalStack API Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? {};\nconst records = body.feedback;\n\nconst allowedSources = [\n  \"manual\", \"csv\", \"email\", \"support\",\n  \"survey\", \"review\", \"other\"\n];\n\nif (!Array.isArray(records) || records.length === 0 || records.length > 20) {\n  return [{\n    json: {\n      is_valid: false,\n      error: \"Submit between 1 and 20 feedback records.\"\n    }\n  }];\n}\n\nconst validRecords = [];\nconst invalidRecords = [];\nconst duplicateRecords = [];\nconst seen = new Set();\n\nrecords.forEach((record, index) => {\n  record = record ?? {};\n\n  const customer_name =\n    typeof record.customer_name === \"string\"\n      ? record.customer_name.trim() || \"Anonymous\"\n      : \"Anonymous\";\n\n  const source =\n    typeof record.source === \"string\"\n      ? record.source.trim().toLowerCase()\n      : \"csv\";\n\n  const raw_feedback =\n    typeof record.raw_feedback === \"string\"\n      ? record.raw_feedback.trim().replace(/\\s+/g, \" \")\n      : \"\";\n\n  const errors = [];\n\n  if (raw_feedback.length < 5)\n    errors.push(\"Feedback is too short.\");\n\n  if (raw_feedback.length > 5000)\n    errors.push(\"Feedback exceeds 5000 characters.\");\n\n  if (customer_name.length > 150)\n    errors.push(\"Customer name is too long.\");\n\n  if (!allowedSources.includes(source))\n    errors.push(\"Invalid feedback source.\");\n\n  if (errors.length > 0) {\n    invalidRecords.push({ row: index + 1, errors });\n    return;\n  }\n\n  const key = JSON.stringify([\n    customer_name, source, raw_feedback\n  ]);\n\n  if (seen.has(key)) {\n    duplicateRecords.push({ row: index + 1 });\n    return;\n  }\n\n  seen.add(key);\n\n  validRecords.push({\n    customer_name,\n    source,\n    raw_feedback,\n    status: \"pending\"\n  });\n});\n\nreturn [{\n  json: {\n    is_valid: validRecords.length > 0,\n    total_received: records.length,\n    valid_count: validRecords.length,\n    invalid_count: invalidRecords.length,\n    duplicate_count: duplicateRecords.length,\n    valid_records: validRecords,\n    invalid_records: invalidRecords,\n    duplicate_records: duplicateRecords\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "422f6fbc-8a9c-4dcd-94a0-b03bbdddd9d7",
+      "name": "Validate Bulk Feedback"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "35f1425a-39c1-45f5-8e58-567f73382067",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "908526f5-666b-4b78-8b18-83306dba8b65",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  success: false,\n  status: \"error\",\n  error_code: \"INVALID_BULK_FEEDBACK\",\n  error: $json.error || \"No valid feedback records found.\",\n  total_received: $json.total_received ?? 0,\n  valid_count: $json.valid_count ?? 0,\n  invalid_count: $json.invalid_count ?? 0,\n  duplicate_count: $json.duplicate_count ?? 0,\n  invalid_records: $json.invalid_records ?? [],\n  duplicate_records: $json.duplicate_records ?? []\n} }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "5b65f838-c309-488a-8cbd-252ca7c5d441",
+      "name": "Return Invalid Bulk Feedback"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/rpc/insert_bulk_feedback",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  records: $json.valid_records\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "c8e9806a-b2f4-4a02-947a-333066dfbd4b",
+      "name": "Insert Bulk Feedback",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const validation = $('Validate Bulk Feedback').first().json;\nconst result = $input.first().json;\n\nconst insertedCount = Number(result.inserted_count ?? 0);\nconst databaseDuplicates = Number(result.database_duplicate_count ?? 0);\n\nconst totalDuplicates =\n  validation.duplicate_count + databaseDuplicates;\n\nreturn [{\n  json: {\n    success: true,\n    status: insertedCount > 0 ? \"completed\" : \"no_new_records\",\n\n    message: insertedCount > 0\n      ? `${insertedCount} feedback records imported successfully.`\n      : \"No new feedback records to import.\",\n\n    total_received: validation.total_received,\n    inserted_count: insertedCount,\n    invalid_count: validation.invalid_count,\n    duplicate_count: totalDuplicates,\n\n    batch_duplicate_count: validation.duplicate_count,\n    database_duplicate_count: databaseDuplicates,\n\n    invalid_records: validation.invalid_records,\n    batch_duplicates: validation.duplicate_records,\n    database_duplicates: result.database_duplicates ?? [],\n    inserted_records: result.inserted_records ?? [],\n\n    processing_required: insertedCount > 0,\n    processing_status: insertedCount > 0\n      ? \"pending\"\n      : \"not_required\"\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        -96
+      ],
+      "id": "3b57f4c5-e0e6-4998-9222-582ba38d538c",
+      "name": "Prepare Bulk Import Summary"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1152,
+        -96
+      ],
+      "id": "373d5374-af20-47b1-a928-fbf811023e5b",
+      "name": "Return Bulk Import Summary"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "f54656e0-be47-40ad-b8ee-ec126f2dad8f",
+              "leftValue": "={{ $json.processing_required }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1376,
+        -96
+      ],
+      "id": "75ae15bd-f33b-4880-9c27-bc26964e472e",
+      "name": "Is Processing Required?"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lWpm8HAFgiUTiY2t",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/lWpm8HAFgiUTiY2t",
+          "cachedResultName": "Master Processing Pipeline"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1600,
+        -192
+      ],
+      "id": "737a03ac-ebe5-4300-b057-39149e7ac203",
+      "name": "Trigger Master Processing",
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Bulk Feedback": {
+      "main": [
+        [
+          {
+            "node": "Validate Bulk Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Bulk Feedback": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Insert Bulk Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Invalid Bulk Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert Bulk Feedback": {
+      "main": [
+        [
+          {
+            "node": "Prepare Bulk Import Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Bulk Import Summary": {
+      "main": [
+        [
+          {
+            "node": "Return Bulk Import Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return Bulk Import Summary": {
+      "main": [
+        [
+          {
+            "node": "Is Processing Required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Processing Required?": {
+      "main": [
+        [
+          {
+            "node": "Trigger Master Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "9fe8b7e7-feb7-40be-8994-4564d2461577",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "aqhWP1tkvRK4TXiv",
+  "tags": []
+}

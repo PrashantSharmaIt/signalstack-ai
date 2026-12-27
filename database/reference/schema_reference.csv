@@ -1,0 +1,33 @@
+table_name,ordinal_position,column_name,data_type,udt_schema,udt_name,is_nullable,column_default
+error_logs,1,id,uuid,pg_catalog,uuid,NO,gen_random_uuid()
+error_logs,2,feedback_id,uuid,pg_catalog,uuid,YES,null
+error_logs,3,error_type,text,pg_catalog,text,NO,null
+error_logs,4,error_message,text,pg_catalog,text,YES,null
+error_logs,5,status,text,pg_catalog,text,NO,'failed'::text
+error_logs,6,failed_at,timestamp with time zone,pg_catalog,timestamptz,YES,now()
+error_logs,7,resolved,boolean,pg_catalog,bool,NO,false
+feedback,1,id,uuid,pg_catalog,uuid,NO,gen_random_uuid()
+feedback,2,customer_name,text,pg_catalog,text,YES,null
+feedback,3,source,text,pg_catalog,text,NO,'manual'::text
+feedback,4,raw_feedback,text,pg_catalog,text,NO,null
+feedback,5,cleaned_feedback,text,pg_catalog,text,YES,null
+feedback,6,category,text,pg_catalog,text,YES,null
+feedback,7,sentiment,text,pg_catalog,text,YES,null
+feedback,8,severity,integer,pg_catalog,int4,YES,null
+feedback,9,product_area,text,pg_catalog,text,YES,null
+feedback,10,ai_summary,text,pg_catalog,text,YES,null
+feedback,11,embedding,USER-DEFINED,extensions,vector,YES,null
+feedback,12,status,text,pg_catalog,text,NO,'pending'::text
+feedback,13,created_at,timestamp with time zone,pg_catalog,timestamptz,YES,now()
+feedback,14,processed_at,timestamp with time zone,pg_catalog,timestamptz,YES,null
+feedback,15,cluster_id,uuid,pg_catalog,uuid,YES,null
+feedback,16,cluster_similarity,double precision,pg_catalog,float8,YES,null
+feedback_clusters,1,id,uuid,pg_catalog,uuid,NO,gen_random_uuid()
+feedback_clusters,2,cluster_name,text,pg_catalog,text,NO,null
+feedback_clusters,3,description,text,pg_catalog,text,YES,null
+feedback_clusters,4,centroid,USER-DEFINED,extensions,vector,YES,null
+feedback_clusters,5,feedback_count,integer,pg_catalog,int4,NO,0
+feedback_clusters,6,average_severity,double precision,pg_catalog,float8,YES,0
+feedback_clusters,7,status,text,pg_catalog,text,NO,'active'::text
+feedback_clusters,8,created_at,timestamp with time zone,pg_catalog,timestamptz,YES,now()
+feedback_clusters,9,updated_at,timestamp with time zone,pg_catalog,timestamptz,YES,now()

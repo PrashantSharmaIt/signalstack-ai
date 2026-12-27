@@ -1,0 +1,13 @@
+object_type,object_name,definition
+COLUMN_TYPE,feedback.embedding,vector(768)
+COLUMN_TYPE,feedback_clusters.centroid,vector(768)
+SECURITY,cluster_prioritization,RLS=false; options=security_invoker=true
+SECURITY,daily_feedback_activity,RLS=false; options=security_invoker=true
+SECURITY,error_logs,RLS=true; options=
+SECURITY,feedback,RLS=true; options=
+SECURITY,feedback_category_breakdown,RLS=false; options=security_invoker=true
+SECURITY,feedback_clusters,RLS=true; options=
+SECURITY,feedback_source_breakdown,RLS=false; options=security_invoker=true
+SECURITY,product_area_breakdown,RLS=false; options=security_invoker=true
+SECURITY,product_overview,RLS=false; options=security_invoker=true
+TRIGGER,auto_resolve_feedback_errors,"CREATE TRIGGER auto_resolve_feedback_errors AFTER UPDATE OF status, embedding, cluster_id ON public.feedback FOR EACH ROW EXECUTE FUNCTION resolve_feedback_errors()"

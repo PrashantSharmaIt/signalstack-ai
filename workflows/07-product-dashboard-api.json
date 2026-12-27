@@ -1,0 +1,239 @@
+{
+  "name": "Product Dashboard API",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "product-dashboard",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "cdd0db80-77f6-456d-9b30-795f2a7114dd",
+      "name": "Receive Dashboard Request",
+      "webhookId": "e9394ad3-27d5-44bb-ac9f-a695469f2a27",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OstdRQ3v9ALn3JX6",
+          "name": "SignalStack API Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/product_overview",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "*"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "f9400aa5-cee4-4095-9deb-248e89ce1668",
+      "name": "Fetch Product Metrics",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/cluster_prioritization",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "*"
+            },
+            {
+              "name": "order",
+              "value": "priority_score.desc,cluster_id.asc"
+            },
+            {
+              "name": "limit",
+              "value": "20"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "e5025b49-622d-40c3-8b77-cc51a9c4f855",
+      "name": "Fetch Priority Rankings",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback_clusters",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "id,cluster_name,description,feedback_count,average_severity,status,created_at,updated_at"
+            },
+            {
+              "name": "order",
+              "value": "feedback_count.desc,id.asc"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "45e3133e-8fb8-40e1-8a02-f1438697ef77",
+      "name": "Fetch Feedback Clusters",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const metrics = $('Fetch Product Metrics')\n  .first().json;\n\nconst priorities = $('Fetch Priority Rankings')\n  .all()\n  .map(item => item.json)\n  .filter(row => row.cluster_id);\n\nconst clusters = $('Fetch Feedback Clusters')\n  .all()\n  .map(item => item.json)\n  .filter(row => row.id);\n\nreturn [{\n  json: {\n    success: true,\n    status: \"completed\",\n    generated_at: new Date().toISOString(),\n\n    metrics: metrics,\n\n    sentiment_distribution: [\n      {\n        sentiment: \"Positive\",\n        count: Number(metrics.positive_feedback ?? 0)\n      },\n      {\n        sentiment: \"Negative\",\n        count: Number(metrics.negative_feedback ?? 0)\n      },\n      {\n        sentiment: \"Neutral\",\n        count: Number(metrics.neutral_feedback ?? 0)\n      }\n    ],\n\n    priorities: priorities,\n    clusters: clusters,\n\n    summary: {\n      total_clusters: clusters.length,\n      priority_issues: priorities.length\n    }\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "c8ab6be8-3c4e-4587-a592-55b17210d93a",
+      "name": "Prepare Dashboard Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "3e1e9f05-546d-4a5d-b2d8-bc1673842c7f",
+      "name": "Return Dashboard Data"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Dashboard Request": {
+      "main": [
+        [
+          {
+            "node": "Fetch Product Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Product Metrics": {
+      "main": [
+        [
+          {
+            "node": "Fetch Priority Rankings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Priority Rankings": {
+      "main": [
+        [
+          {
+            "node": "Fetch Feedback Clusters",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Feedback Clusters": {
+      "main": [
+        [
+          {
+            "node": "Prepare Dashboard Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Dashboard Response": {
+      "main": [
+        [
+          {
+            "node": "Return Dashboard Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3f13a99f-443d-4069-9644-7cb0d1fffcd7",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "HUgFLAmcIz5mNbt1",
+  "tags": []
+}

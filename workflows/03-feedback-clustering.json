@@ -1,0 +1,391 @@
+{
+  "name": "Feedback Clustering",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        -176
+      ],
+      "id": "c8d9c7d2-55cc-40c4-a3f2-191122de4b24",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback?select=*&status=eq.processed&embedding=not.is.null&cluster_id=is.null&order=created_at.asc,id.asc",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "610d8fd2-e62f-42f2-93c0-c8a703b80c58",
+      "name": "Fetch Unclustered Feedback",
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "reset": false
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "18c03b2f-92ef-4bf4-9a16-49f7fcaab34f",
+      "name": "Process Feedback Sequentially"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/rpc/match_feedback_cluster",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  query_embedding: Array.isArray($json.embedding)\n    ? JSON.stringify($json.embedding)\n    : $json.embedding,\n  similarity_threshold: 0.85\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        752,
+        80
+      ],
+      "id": "87f0f179-60e3-4c67-9a58-49a2f287ec4f",
+      "name": "Find Matching Cluster",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "dd54f983-0c95-4d89-9485-57838ba02e1b",
+              "leftValue": "={{ !!$json.cluster_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        928,
+        -96
+      ],
+      "id": "77a54ac4-6191-4c87-bca5-0e529dfaf8da",
+      "name": "Matching Cluster Found?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback_clusters",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  cluster_name: $('Process Feedback Sequentially').item.json.ai_summary,\n  description: $('Process Feedback Sequentially').item.json.cleaned_feedback,\n  centroid: Array.isArray($('Process Feedback Sequentially').item.json.embedding)\n    ? JSON.stringify($('Process Feedback Sequentially').item.json.embedding)\n    : $('Process Feedback Sequentially').item.json.embedding,\n  feedback_count: 0,\n  average_severity: 0,\n  status: \"active\"\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        976,
+        352
+      ],
+      "id": "018936ea-95dc-4a16-9a4d-e68f174551fb",
+      "name": "Create New Cluster",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ 'https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback?id=eq.' + $('Process Feedback Sequentially').item.json.id + '&cluster_id=is.null' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  cluster_id: $json.id,\n  cluster_similarity: 1.0\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        352
+      ],
+      "id": "5b8d80ad-5ed0-403f-b365-5516409a255f",
+      "name": "Assign New Cluster",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "={{ 'https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback?id=eq.' + $('Process Feedback Sequentially').item.json.id + '&cluster_id=is.null' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  cluster_id: $json.cluster_id,\n  cluster_similarity: $json.similarity\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1184,
+        -160
+      ],
+      "id": "c9d39463-19e3-44a0-9807-b531cde2e536",
+      "name": "Assign Existing Cluster",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/rpc/refresh_cluster_metrics",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  target_cluster_id: $json.cluster_id\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1360,
+        96
+      ],
+      "id": "bc14f0ab-4906-4a30-9257-c15b03c49846",
+      "name": "Refresh Cluster Metrics",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        272
+      ],
+      "id": "9436ab03-ae38-4a86-bb48-79674961d774",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Fetch Unclustered Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Unclustered Feedback": {
+      "main": [
+        [
+          {
+            "node": "Process Feedback Sequentially",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Feedback Sequentially": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Find Matching Cluster",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Matching Cluster": {
+      "main": [
+        [
+          {
+            "node": "Matching Cluster Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Matching Cluster Found?": {
+      "main": [
+        [
+          {
+            "node": "Assign Existing Cluster",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create New Cluster",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create New Cluster": {
+      "main": [
+        [
+          {
+            "node": "Assign New Cluster",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign Existing Cluster": {
+      "main": [
+        [
+          {
+            "node": "Refresh Cluster Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refresh Cluster Metrics": {
+      "main": [
+        [
+          {
+            "node": "Process Feedback Sequentially",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign New Cluster": {
+      "main": [
+        [
+          {
+            "node": "Refresh Cluster Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Fetch Unclustered Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "09d27f2f-e3a1-46b8-988a-5f19cf740aa0",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "q8w0y4HCfCBO0lfn",
+  "tags": []
+}

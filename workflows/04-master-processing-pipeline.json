@@ -1,0 +1,179 @@
+{
+  "name": "Master Processing Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        -48
+      ],
+      "id": "3f0cfab1-c580-4f33-8c0e-66572eb7d7c5",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "NhQA6rYmQndl4vfE",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/NhQA6rYmQndl4vfE",
+          "cachedResultName": "Feedback Processing"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "698faa2e-7845-47ef-8d63-5d67a8074566",
+      "name": "Run Feedback Processing",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "ff6TGs3T6y9MxLWf",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/ff6TGs3T6y9MxLWf",
+          "cachedResultName": "Embedding Pipeline"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3403ad27-02cd-47dd-bf0c-a8bd4b2753f7",
+      "name": "Run Embedding Pipeline",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "q8w0y4HCfCBO0lfn",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/q8w0y4HCfCBO0lfn",
+          "cachedResultName": "Feedback Clustering"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        672,
+        0
+      ],
+      "id": "f6a0009e-462c-4e6b-9287-1b82e083c2cf",
+      "name": "Run Semantic Clustering",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -112,
+        112
+      ],
+      "id": "fd3175dd-901e-44a0-8747-20f5748e558a",
+      "name": "When Executed by Another Workflow"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Run Feedback Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Feedback Processing": {
+      "main": [
+        [
+          {
+            "node": "Run Embedding Pipeline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Embedding Pipeline": {
+      "main": [
+        [
+          {
+            "node": "Run Semantic Clustering",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Run Feedback Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ac668d27-9e9e-47cd-b662-0fa733d75a60",
+  "meta": {},
+  "nodeGroups": [],
+  "id": "lWpm8HAFgiUTiY2t",
+  "tags": []
+}

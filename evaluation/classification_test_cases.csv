@@ -1,0 +1,22 @@
+
+test_id,customer_name,source,raw_feedback,expected_category,expected_sentiment,min_severity,max_severity
+CL01,Eval CL01,support,"The application closes immediately after I open the settings page.",Bug,negative,3,5
+CL02,Eval CL02,support,"I cannot sign in even though my credentials are correct.",Bug,negative,4,5
+CL03,Eval CL03,support,"The same payment was deducted twice from my account.",Bug,negative,4,5
+CL04,Eval CL04,review,"Uploaded profile pictures disappear after refreshing the page.",Bug,negative,2,4
+CL05,Eval CL05,survey,"Please add support for exporting reports in CSV format.",Feature Request,neutral,1,2
+CL06,Eval CL06,review,"I would like an option to schedule reports automatically.",Feature Request,neutral,1,2
+CL07,Eval CL07,email,"Please introduce fingerprint login for mobile users.",Feature Request,neutral,1,2
+CL08,Eval CL08,survey,"It would be useful to customize dashboard widgets.",Feature Request,neutral,1,2
+CL09,Eval CL09,review,"The text is too small and difficult to read on mobile.",UX Issue,negative,2,3
+CL10,Eval CL10,survey,"Finding the billing settings requires too many unnecessary steps.",UX Issue,negative,2,3
+CL11,Eval CL11,review,"The buttons look identical and I cannot tell which action is primary.",UX Issue,negative,2,3
+CL12,Eval CL12,survey,"The registration form is unnecessarily complicated.",UX Issue,negative,2,3
+CL13,Eval CL13,email,"Customer support has not responded to my request for an entire week.",Complaint,negative,2,4
+CL14,Eval CL14,review,"The subscription price is too expensive for the features provided.",Complaint,negative,1,3
+CL15,Eval CL15,email,"I am disappointed with the lack of communication about maintenance.",Complaint,negative,1,3
+CL16,Eval CL16,review,"The new reporting dashboard is excellent and saves me a lot of time.",Praise,positive,1,1
+CL17,Eval CL17,survey,"The onboarding experience was smooth and easy to understand.",Praise,positive,1,1
+CL18,Eval CL18,review,"I really appreciate how responsive the customer support team is.",Praise,positive,1,1
+CL19,Eval CL19,manual,"I started using this application last Tuesday.",Other,neutral,1,1
+CL20,Eval CL20,manual,"zxqv random abcxyz 12345",Other,neutral,1,1

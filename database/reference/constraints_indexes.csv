@@ -1,0 +1,14 @@
+object_type,table_name,object_name,definition
+CONSTRAINT,error_logs,error_logs_feedback_id_fkey,FOREIGN KEY (feedback_id) REFERENCES feedback(id) ON DELETE SET NULL
+CONSTRAINT,error_logs,error_logs_pkey,PRIMARY KEY (id)
+INDEX,error_logs,error_logs_pkey,CREATE UNIQUE INDEX error_logs_pkey ON public.error_logs USING btree (id)
+CONSTRAINT,feedback,feedback_cluster_id_fkey,FOREIGN KEY (cluster_id) REFERENCES feedback_clusters(id) ON DELETE SET NULL
+CONSTRAINT,feedback,feedback_cluster_similarity_check,CHECK (((cluster_similarity >= ('-1'::integer)::double precision) AND (cluster_similarity <= (1)::double precision)))
+CONSTRAINT,feedback,feedback_pkey,PRIMARY KEY (id)
+CONSTRAINT,feedback,feedback_sentiment_check,"CHECK ((sentiment = ANY (ARRAY['positive'::text, 'negative'::text, 'neutral'::text])))"
+CONSTRAINT,feedback,feedback_severity_check,CHECK (((severity >= 1) AND (severity <= 5)))
+CONSTRAINT,feedback,feedback_status_check,"CHECK ((status = ANY (ARRAY['pending'::text, 'processed'::text, 'failed'::text])))"
+INDEX,feedback,feedback_pkey,CREATE UNIQUE INDEX feedback_pkey ON public.feedback USING btree (id)
+INDEX,feedback,idx_feedback_cluster_id,CREATE INDEX idx_feedback_cluster_id ON public.feedback USING btree (cluster_id)
+CONSTRAINT,feedback_clusters,feedback_clusters_pkey,PRIMARY KEY (id)
+INDEX,feedback_clusters,feedback_clusters_pkey,CREATE UNIQUE INDEX feedback_clusters_pkey ON public.feedback_clusters USING btree (id)

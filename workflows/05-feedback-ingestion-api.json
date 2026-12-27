@@ -1,0 +1,379 @@
+{
+  "name": "Feedback Ingestion API",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "feedback-ingestion",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d332d466-7b3d-45d2-a1a9-86c143f59282",
+      "name": "Receive Customer Feedback",
+      "webhookId": "fded0af2-562f-417b-8c79-d628f8437b4d",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OstdRQ3v9ALn3JX6",
+          "name": "SignalStack API Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? {};\n\nconst customerName =\n  typeof body.customer_name === \"string\"\n    ? body.customer_name.trim()\n    : \"\";\n\nconst source =\n  typeof body.source === \"string\"\n    ? body.source.trim().toLowerCase()\n    : \"manual\";\n\nconst rawFeedback =\n  typeof body.raw_feedback === \"string\"\n    ? body.raw_feedback.trim().replace(/\\s+/g, \" \")\n    : \"\";\n\nconst allowedSources = [\n  \"manual\",\n  \"csv\",\n  \"email\",\n  \"support\",\n  \"survey\",\n  \"review\",\n  \"other\"\n];\n\nconst errors = [];\n\nif (rawFeedback.length < 5) {\n  errors.push(\"Feedback must contain at least 5 characters.\");\n}\n\nif (rawFeedback.length > 5000) {\n  errors.push(\"Feedback cannot exceed 5000 characters.\");\n}\n\nif (customerName.length > 150) {\n  errors.push(\"Customer name cannot exceed 150 characters.\");\n}\n\nif (!allowedSources.includes(source)) {\n  errors.push(\"Invalid feedback source.\");\n}\n\nreturn [{\n  json: {\n    customer_name: customerName || \"Anonymous\",\n    source,\n    raw_feedback: rawFeedback,\n    status: \"pending\",\n    is_valid: errors.length === 0,\n    validation_errors: errors\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "257d138d-9f56-4959-af2e-c850356f1490",
+      "name": "Validate and Normalize Feedback"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "267d3a07-9259-4a39-b975-62e974383ebf",
+              "leftValue": "={{ $json.is_valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "b2f37140-6f51-42c7-9b7f-989c5da05bab",
+      "name": "Is Feedback Valid?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  success: false,\n  status: \"error\",\n  error_code: \"INVALID_FEEDBACK\",\n  error: \"Feedback validation failed.\",\n  validation_errors: $json.validation_errors\n} }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "31bc43e1-bbd2-49ae-9c79-b59306622113",
+      "name": "Return Invalid Feedback"
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "id,status"
+            },
+            {
+              "name": "raw_feedback",
+              "value": "={{ 'eq.' + $json.raw_feedback }}"
+            },
+            {
+              "name": "customer_name",
+              "value": "={{ 'eq.' + $json.customer_name }}"
+            },
+            {
+              "name": "source",
+              "value": "={{ 'eq.' + $json.source }}"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "6f96b17a-f00a-481f-bd34-7279d98a98bf",
+      "name": "Check Duplicate Feedback",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "cffe2ee7-166b-4227-890b-4df47b8a64d1",
+              "leftValue": "={{ !!$json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "69e89c19-2c43-4426-b41c-6a0272ab2dfc",
+      "name": "Is Duplicate Feedback?"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  success: false,\n  status: \"duplicate\",\n  error_code: \"DUPLICATE_FEEDBACK\",\n  error: \"This feedback has already been submitted.\",\n  feedback_id: $json.id,\n  existing_status: $json.status\n} }}",
+        "options": {
+          "responseCode": 409
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        -192
+      ],
+      "id": "641a76ca-000c-486a-bb3b-bf8cc0c76d67",
+      "name": "Return Duplicate Feedback"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Prefer",
+              "value": "return=representation"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  customer_name: $('Validate and Normalize Feedback').first().json.customer_name,\n  source: $('Validate and Normalize Feedback').first().json.source,\n  raw_feedback: $('Validate and Normalize Feedback').first().json.raw_feedback,\n  status: \"pending\"\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "ce901a4e-379b-424c-b7f4-9dc272632198",
+      "name": "Save Feedback to Supabase",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ {\n  success: true,\n  status: \"created\",\n  message: \"Feedback submitted successfully.\",\n  feedback_id: $json.id,\n  processing_status: $json.status,\n  created_at: $json.created_at\n} }}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "b099696d-3d23-4887-b398-d667c275e779",
+      "name": "Return Feedback Created"
+    },
+    {
+      "parameters": {
+        "workflowId": {
+          "__rl": true,
+          "value": "lWpm8HAFgiUTiY2t",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/lWpm8HAFgiUTiY2t",
+          "cachedResultName": "Master Processing Pipeline"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.4,
+      "position": [
+        1568,
+        0
+      ],
+      "id": "996773f5-b513-41ce-8cf9-d427b4bd45a0",
+      "name": "Trigger Master Processing",
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Customer Feedback": {
+      "main": [
+        [
+          {
+            "node": "Validate and Normalize Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and Normalize Feedback": {
+      "main": [
+        [
+          {
+            "node": "Is Feedback Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Feedback Valid?": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Return Invalid Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate Feedback": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate Feedback?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate Feedback?": {
+      "main": [
+        [
+          {
+            "node": "Return Duplicate Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save Feedback to Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Feedback to Supabase": {
+      "main": [
+        [
+          {
+            "node": "Return Feedback Created",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Return Feedback Created": {
+      "main": [
+        [
+          {
+            "node": "Trigger Master Processing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "3b0e793c-affb-4d11-bde7-f93c225098e0",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "tM2ABnyi9KDhGqYE",
+  "tags": []
+}

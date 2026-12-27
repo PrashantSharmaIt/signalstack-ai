@@ -1,0 +1,147 @@
+{
+  "name": "Feedback Inbox API",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "feedback-inbox",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3bc64287-9de6-4028-a144-7a9a44d0cba8",
+      "name": "Receive Feedback Request",
+      "webhookId": "aa8ff782-f3d5-447e-8da7-e52440cc9cca",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OstdRQ3v9ALn3JX6",
+          "name": "SignalStack API Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "id,customer_name,source,raw_feedback,cleaned_feedback,category,sentiment,severity,product_area,ai_summary,status,cluster_id,created_at,processed_at"
+            },
+            {
+              "name": "order",
+              "value": "created_at.desc,id.asc"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "7d66e2f9-cf8b-4be4-b2e9-9cdea69082e9",
+      "name": "Fetch Customer Feedback",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const feedback = $input.all()\n  .map(item => item.json)\n  .filter(row => row.id);\n\nreturn [\n  {\n    json: {\n      success: true,\n      status: \"completed\",\n      generated_at: new Date().toISOString(),\n      returned_count: feedback.length,\n      feedback\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "30c9b69f-e605-41db-9461-123bb5374931",
+      "name": "Prepare Feedback Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "b1645c0b-4509-4a7a-9c3d-cbec5a337674",
+      "name": "Return Feedback Data"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Feedback Request": {
+      "main": [
+        [
+          {
+            "node": "Fetch Customer Feedback",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Customer Feedback": {
+      "main": [
+        [
+          {
+            "node": "Prepare Feedback Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Feedback Response": {
+      "main": [
+        [
+          {
+            "node": "Return Feedback Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "322cd1a4-e264-46ea-9bf7-a033ea106042",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "kMEsG5yljdLyiqOr",
+  "tags": []
+}

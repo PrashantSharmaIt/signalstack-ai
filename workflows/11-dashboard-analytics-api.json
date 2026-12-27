@@ -1,0 +1,291 @@
+{
+  "name": "Dashboard Analytics API",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "dashboard-analytics",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3c419ac6-9a28-4b76-8601-711f031e97a5",
+      "name": "Receive Analytics Request",
+      "webhookId": "b79f6e27-9c37-4cdf-98c7-43a5546bbc4f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OstdRQ3v9ALn3JX6",
+          "name": "SignalStack API Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/daily_feedback_activity",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "*"
+            },
+            {
+              "name": "order",
+              "value": "activity_date.desc"
+            },
+            {
+              "name": "limit",
+              "value": "90"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "98ca9589-4298-4a7b-8606-e4476d04d456",
+      "name": "Fetch Daily Activity",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback_category_breakdown",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "*"
+            },
+            {
+              "name": "order",
+              "value": "feedback_count.desc,category.asc"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        0
+      ],
+      "id": "caae5c9e-1cb5-46a2-b119-106c85f25350",
+      "name": "Fetch Category Breakdown",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/product_area_breakdown",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "*"
+            },
+            {
+              "name": "order",
+              "value": "feedback_count.desc,product_area.asc"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "746f5061-38d9-486e-95cd-88e5fc3cb2c2",
+      "name": "Fetch Product Area Breakdown",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/feedback_source_breakdown",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "*"
+            },
+            {
+              "name": "order",
+              "value": "feedback_count.desc,source.asc"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "7e565a46-9ca5-47c1-9d8b-8f13e958c379",
+      "name": "Fetch Source Breakdown",
+      "alwaysOutputData": true,
+      "executeOnce": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nfunction getRows(nodeName, requiredField) {\n  return $(nodeName)\n    .all()\n    .flatMap(item =>\n      Array.isArray(item.json)\n        ? item.json\n        : [item.json]\n    )\n    .filter(row =>\n      row[requiredField] !== undefined &&\n      row[requiredField] !== null\n    );\n}\n\nconst dailyActivity = getRows(\n  \"Fetch Daily Activity\",\n  \"activity_date\"\n)\n  .map(row => ({\n    activity_date: row.activity_date,\n    total_feedback: Number(row.total_feedback ?? 0),\n    processed_feedback: Number(row.processed_feedback ?? 0),\n    pending_feedback: Number(row.pending_feedback ?? 0),\n    failed_feedback: Number(row.failed_feedback ?? 0)\n  }))\n  .sort((a, b) =>\n    a.activity_date.localeCompare(b.activity_date)\n  );\n\nconst categoryBreakdown = getRows(\n  \"Fetch Category Breakdown\",\n  \"category\"\n).map(row => ({\n  category: row.category,\n  feedback_count: Number(row.feedback_count ?? 0),\n  average_severity:\n    row.average_severity == null\n      ? null\n      : Number(row.average_severity)\n}));\n\nconst productAreaBreakdown = getRows(\n  \"Fetch Product Area Breakdown\",\n  \"product_area\"\n).map(row => ({\n  product_area: row.product_area,\n  feedback_count: Number(row.feedback_count ?? 0),\n  negative_feedback: Number(row.negative_feedback ?? 0),\n  average_severity:\n    row.average_severity == null\n      ? null\n      : Number(row.average_severity)\n}));\n\nconst sourceBreakdown = getRows(\n  \"Fetch Source Breakdown\",\n  \"source\"\n).map(row => ({\n  source: row.source,\n  feedback_count: Number(row.feedback_count ?? 0)\n}));\n\nreturn [\n  {\n    json: {\n      success: true,\n      status: \"completed\",\n      generated_at: new Date().toISOString(),\n      timezone: \"Asia/Kolkata\",\n\n      daily_activity: dailyActivity,\n      category_breakdown: categoryBreakdown,\n      product_area_breakdown: productAreaBreakdown,\n      source_breakdown: sourceBreakdown,\n\n      summary: {\n        activity_days: dailyActivity.length,\n        total_categories: categoryBreakdown.length,\n        total_product_areas: productAreaBreakdown.length,\n        total_sources: sourceBreakdown.length\n      }\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        0
+      ],
+      "id": "e95ef9d8-bfb4-42e1-b8cf-4ea998408454",
+      "name": "Prepare Analytics Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1344,
+        0
+      ],
+      "id": "dbf21066-e360-4618-bf34-117b01b971d5",
+      "name": "Return Analytics Data"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Analytics Request": {
+      "main": [
+        [
+          {
+            "node": "Fetch Daily Activity",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Daily Activity": {
+      "main": [
+        [
+          {
+            "node": "Fetch Category Breakdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Category Breakdown": {
+      "main": [
+        [
+          {
+            "node": "Fetch Product Area Breakdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Product Area Breakdown": {
+      "main": [
+        [
+          {
+            "node": "Fetch Source Breakdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Source Breakdown": {
+      "main": [
+        [
+          {
+            "node": "Prepare Analytics Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Analytics Response": {
+      "main": [
+        [
+          {
+            "node": "Return Analytics Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "431d96a4-6d2c-4973-b986-5eb4115a2e43",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "RLRENpiNOSp9BxUY",
+  "tags": []
+}

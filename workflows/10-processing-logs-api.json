@@ -1,0 +1,147 @@
+{
+  "name": "Processing Logs API",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "processing-logs",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3f773fa4-6434-493b-a948-bf1616fa3025",
+      "name": "Receive Logs Request",
+      "webhookId": "80cd573b-2f8e-4951-a8d0-5010376ca60f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "OstdRQ3v9ALn3JX6",
+          "name": "SignalStack API Auth"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://vdtglkcztzjqdgxfoyxy.supabase.co/rest/v1/error_logs",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "id,feedback_id,error_type,error_message,status,failed_at,resolved"
+            },
+            {
+              "name": "order",
+              "value": "failed_at.desc,id.asc"
+            },
+            {
+              "name": "limit",
+              "value": "100"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "3f4d4b81-fa4a-42a7-960d-11e7aa00a0f1",
+      "name": "Fetch Processing Logs",
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "aMOGAaI4dUP8WJrX",
+          "name": "SignalStack Supabase"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst logs = $input.all()\n  .flatMap(item =>\n    Array.isArray(item.json)\n      ? item.json\n      : [item.json]\n  )\n  .filter(item => item.id);\n\nconst summary = {\n  total_logs: logs.length,\n\n  unresolved_logs: logs.filter(\n    log => log.resolved !== true\n  ).length,\n\n  resolved_logs: logs.filter(\n    log => log.resolved === true\n  ).length,\n\n  rate_limit_errors: logs.filter(\n    log => log.error_type === \"AI_RATE_LIMIT\"\n  ).length,\n\n  pending_records: new Set(\n    logs\n      .filter(log =>\n        log.status === \"pending\" &&\n        log.resolved !== true &&\n        log.feedback_id\n      )\n      .map(log => log.feedback_id)\n  ).size,\n\n  failed_records: new Set(\n    logs\n      .filter(log =>\n        log.status === \"failed\" &&\n        log.resolved !== true &&\n        log.feedback_id\n      )\n      .map(log => log.feedback_id)\n  ).size\n};\n\nreturn [\n  {\n    json: {\n      success: true,\n      status: \"completed\",\n      generated_at: new Date().toISOString(),\n      returned_count: logs.length,\n      summary,\n      logs\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "93f79e24-3c2d-49c1-bb08-efcb2333f91d",
+      "name": "Prepare Logs Response"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "9135e9e9-1ca7-4651-afaa-9297917cddbd",
+      "name": "Return Processing Logs"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Receive Logs Request": {
+      "main": [
+        [
+          {
+            "node": "Fetch Processing Logs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Processing Logs": {
+      "main": [
+        [
+          {
+            "node": "Prepare Logs Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Logs Response": {
+      "main": [
+        [
+          {
+            "node": "Return Processing Logs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "328b24c1-7d92-455b-b7a9-da7cbf146084",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "id": "pRfIjhmI9Yj0yaRL",
+  "tags": []
+}
