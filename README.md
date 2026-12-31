@@ -15,6 +15,22 @@ SignalStack AI is an end-to-end product intelligence platform designed to help p
 
 Built independently as an AI Product Management portfolio project, combining product discovery, AI orchestration, system design, analytics, and evaluation.
 
+## Live Demo
+
+**[Explore SignalStack AI](https://signalstack-ai-lovat.vercel.app/)** · [Source code](https://github.com/PrashantSharmaIt/signalstack-ai)
+
+No local setup or API key is required to explore the public demo. It uses a saved synthetic feedback snapshot, not a live customer database.
+
+| Capability | Public demo | Local workspace |
+| --- | --- | --- |
+| Dashboard, inbox, clusters and priorities | Read-only snapshot | Live database |
+| AI Copilot | Five predefined examples with snapshot evidence where applicable | Live AI and vector retrieval |
+| Feedback import | CSV preview; submissions disabled | Manual and CSV ingestion |
+| Processing logs | Reliability scenario explanations | Actual processing logs |
+| Settings | Snapshot API checks | Backend API checks |
+
+The demo snapshot contains 26 feedback records, 25 processed records, 13 clusters and 9 actionable priorities. These are synthetic prototype data, not customer adoption metrics.
+
 ## Product Preview
 
 ![SignalStack AI Dashboard](docs/screenshots/overview.png)
@@ -47,7 +63,7 @@ SignalStack AI addresses these challenges through automated feedback analysis, s
 
 | Feature | Description |
 | --- | --- |
-| Product Overview | Live product metrics, sentiment distribution, processing health, and feedback analytics |
+| Product Overview | Product metrics, sentiment distribution, processing health, and feedback analytics |
 | Feedback Inbox | Search, filter, and inspect structured customer feedback |
 | AI Classification | Automated categorization, sentiment analysis, severity scoring, and summarization |
 | Semantic Clustering | Group related customer problems using vector embeddings |
@@ -75,6 +91,7 @@ SignalStack AI addresses these challenges through automated feedback analysis, s
 | Input validation tests | 10/10 passed |
 | Production workflow definitions | 11 |
 | Frontend production build | Passed |
+| Public demo runtime checklist | 9/9 passed (author-tested with local services stopped) |
 
 ### Evaluation Context
 
@@ -177,6 +194,7 @@ flowchart TD
 | CSV Processing | Papa Parse |
 | Conversation Storage | Browser Local Storage |
 | Version Control | Git and GitHub |
+| Public Hosting | Vercel (static frontend and snapshot API) |
 
 ## Backend Automation Workflows
 
@@ -331,19 +349,26 @@ Detailed decisions, alternatives, and trade-offs are available in [Product Decis
 - Processing error logs and recovery handling.
 - Sanitized workflow exports.
 
-The current implementation is a local portfolio prototype. Production-grade user authentication, multi-tenant isolation, and public deployment hardening are outside the current implementation.
+The public deployment serves only synthetic snapshot data through allowlisted read-only API endpoints. Non-GET requests are rejected. Live n8n, database credentials and AI generation are not exposed through the public demo. The local prototype uses header-authenticated webhooks; this is not end-user authentication. Production-grade user authentication, multi-tenant isolation and further deployment hardening remain outside the current implementation.
 
 ## Repository Structure
 
 ```text
 signalstack-ai/
 ├── frontend/
+│   ├── api/
+│   │   ├── [endpoint].js
+│   │   └── demo-data/
+│   ├── vercel.json
 │   ├── src/
 │   │   ├── components/
 │   │   ├── pages/
 │   │   ├── services/
 │   │   └── utils/
 │   └── .env.example
+├── gateway/
+│   ├── server.cjs
+│   └── export-demo.cjs
 ├── workflows/
 ├── database/
 │   ├── reference/
@@ -434,7 +459,15 @@ Open:
 http://localhost:5173
 ```
 
-The frontend currently uses a local Vite proxy to communicate with n8n.
+The local frontend uses a Vite proxy to communicate with n8n. Production builds use public demo mode.
+
+## Public Deployment
+
+The Vercel project uses `frontend` as its root, Vite as its framework, `npm run build` as its build command and `dist` as its output directory. The committed `frontend/api/demo-data/` JSON files provide the dashboard, analytics and feedback inbox responses. `frontend/vercel.json` supports client-side routing. No live gateway credentials are needed for this deployment.
+
+To refresh the snapshot, start the local backend and restricted gateway, then run `node --env-file=gateway/.env.local gateway/export-demo.cjs` from the repository root. The gateway requires `SIGNALSTACK_API_KEY` and `SIGNALSTACK_GATEWAY_KEY` in its private environment file. Start it with `node --env-file=gateway/.env.local gateway/server.cjs`. Export only synthetic data, inspect every exported JSON file for personal information and secrets, then commit the reviewed snapshots. Never commit the environment file. The export script does not automatically redact sensitive content.
+
+The public Copilot examples do not invoke an LLM or live vector retrieval. Public API checks measure snapshot availability, not backend health. The public demo was tested by the author with local services stopped; hosting availability is subject to Vercel service limits.
 
 A fresh installation of the complete exported system has not yet been independently verified.
 
@@ -487,15 +520,15 @@ These are proposed product success metrics. Customer adoption, time savings, and
 - Improve concurrent processing reliability.
 - Optimize frontend bundle size.
 - Verify installation in a fresh environment.
-- Enable secure production deployment.
+- Enable authenticated, live production deployment.
 
 ## Project Status
 
-**Functional local MVP**
+**Functional local MVP + deployed read-only public demo**
 
 The project supports end-to-end feedback ingestion, AI classification, semantic clustering, product analytics, deterministic prioritization, and an evidence-backed AI Copilot.
 
-The current implementation is designed for local demonstration and portfolio evaluation rather than production customer use.
+The full AI pipeline runs locally; the deployed public demo showcases synthetic results and selected interactions without a live backend. Both are intended for portfolio evaluation rather than production customer use.
 
 ## Author
 
