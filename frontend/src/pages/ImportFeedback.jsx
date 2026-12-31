@@ -20,6 +20,8 @@ import {
 
 import { api } from '../services/api'
 
+const IS_PUBLIC_DEMO = import.meta.env.PROD
+
 const MAX_RECORDS = 20
 const MAX_FILE_SIZE = 1024 * 1024
 
@@ -330,7 +332,7 @@ export default function ImportFeedback() {
   async function submitManual(event) {
     event.preventDefault()
 
-    if (busyRef.current) return
+    if (IS_PUBLIC_DEMO || busyRef.current) return
 
     setManualError(null)
     setManualResult(null)
@@ -489,6 +491,7 @@ export default function ImportFeedback() {
 
   async function submitBulk() {
     if (
+      IS_PUBLIC_DEMO ||
       busyRef.current ||
       parsing ||
       !preview.length ||
@@ -544,6 +547,13 @@ export default function ImportFeedback() {
           <ArrowRight size={16} />
         </Link>
       </div>
+
+      {IS_PUBLIC_DEMO && (
+        <Notice>
+          Public demo: try the form and CSV validation using synthetic data.
+          Files are previewed locally in your browser; submissions are disabled.
+        </Notice>
+      )}
 
       <div className="grid items-start gap-6 xl:grid-cols-2">
 
@@ -714,6 +724,7 @@ export default function ImportFeedback() {
             <button
               type="submit"
               disabled={
+                IS_PUBLIC_DEMO ||
                 busy ||
                 form.raw_feedback.trim().length < 5
               }
@@ -724,7 +735,9 @@ export default function ImportFeedback() {
                 : <Send size={16} />
               }
 
-              {manualLoading
+              {IS_PUBLIC_DEMO
+                ? 'Submission disabled in demo'
+                : manualLoading
                 ? 'Submitting feedback...'
                 : 'Submit feedback'
               }
@@ -908,6 +921,7 @@ export default function ImportFeedback() {
             type="button"
             onClick={submitBulk}
             disabled={
+              IS_PUBLIC_DEMO ||
               busy ||
               parsing ||
               validCount === 0 ||
@@ -920,7 +934,9 @@ export default function ImportFeedback() {
               : <UploadCloud size={16} />
             }
 
-            {importing
+            {IS_PUBLIC_DEMO
+              ? 'Import disabled in demo'
+              : importing
               ? 'Importing feedback...'
               : bulkResult
                 ? 'Import completed'
@@ -1043,7 +1059,9 @@ export default function ImportFeedback() {
 
           <div className="border-t border-slate-200 bg-slate-50 p-4 text-xs text-slate-500">
             Preview checks file-level validation and duplicates.
-            Existing database duplicates are detected during import.
+            {IS_PUBLIC_DEMO
+              ? 'Database duplicate checks are unavailable in public demo.'
+              : 'Existing database duplicates are detected during import.'}
           </div>
 
         </section>

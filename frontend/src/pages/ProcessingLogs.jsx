@@ -346,7 +346,48 @@ function LogDetails({ log, onClose }) {
   )
 }
 
+const IS_PUBLIC_DEMO = import.meta.env.PROD
+
+function PublicLogsPreview() {
+  const examples = [
+    ['AI output validation', 'Controlled QA test', 'Invalid model output is rejected before saving classification results.'],
+    ['Embedding validation', 'Controlled QA test', 'Vectors with incorrect dimensions are rejected before storage.'],
+    ['AI rate limit', 'Runtime recovery test', 'Pending feedback can be processed again after the quota resets.'],
+  ]
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Processing Logs</h1>
+        <p className="mt-1 text-sm text-slate-500">Pipeline reliability and error handling.</p>
+      </div>
+      <div className="flex items-start gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-4 text-sm text-slate-700">
+        <Info size={19} className="shrink-0 text-indigo-600" />
+        <div><p className="font-semibold">Public demo — QA scenarios</p><p className="mt-1 text-xs leading-relaxed">Raw operational logs are not published. The scenarios below describe tested failure-handling behavior, not individual log records or live monitoring.</p></div>
+      </div>
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <h2 className="border-b border-slate-200 p-5 text-sm font-semibold text-slate-900">Reliability test scenarios</h2>
+        <div className="divide-y divide-slate-100">
+          {examples.map(([title, origin, description]) => (
+            <details key={title} className="p-5">
+              <summary className="cursor-pointer text-sm font-medium text-slate-800">{title}<span className="ml-3 text-xs font-normal text-slate-500">{origin}</span></summary>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600">{description}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+      <div className="flex flex-wrap gap-4 text-sm font-medium text-indigo-600">
+        <Link to="/feedback">View feedback status</Link>
+        <a href="https://github.com/PrashantSharmaIt/signalstack-ai/blob/main/docs/EVALUATION.md" target="_blank" rel="noopener noreferrer">View evaluation documentation</a>
+      </div>
+    </div>
+  )
+}
+
 export default function ProcessingLogs() {
+  return IS_PUBLIC_DEMO ? <PublicLogsPreview /> : <LiveProcessingLogs />
+}
+
+function LiveProcessingLogs() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')

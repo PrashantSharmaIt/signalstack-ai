@@ -34,6 +34,8 @@ import {
   createConversation,
 } from '../utils/chatStorage'
 
+const IS_PUBLIC_DEMO = import.meta.env.PROD
+
 const suggestions = [
   {
     icon: ListFilter,
@@ -56,6 +58,66 @@ const suggestions = [
     question: 'Why is the application crashing when users upload documents?',
   },
 ]
+
+const demoSuggestions = [...suggestions, {
+  icon: ShieldCheck,
+  title: 'Explore evidence guardrails',
+  question: 'What feedback do we have from Japan?',
+}]
+
+// Public examples are deterministic, not live AI or vector retrieval.
+async function getDemoAnswer(question) {
+  const index = demoSuggestions.findIndex(item =>
+    item.question.toLowerCase() === question.trim().toLowerCase()
+  )
+  const base = {
+    success: true, status: 'answered', question,
+    route: 'semantic', data_source: 'demo_snapshot',
+    demo_mode: true, metrics: null, priorities: [],
+    key_insights: [], recommendations: [], citations: [],
+    sources: [], evidence_count: 0,
+  }
+  if (index === 4) return {
+    ...base, status: 'insufficient_evidence',
+    answer: 'This example demonstrates the refusal behavior: the demo dataset does not establish any feedback from Japan. No geographic conclusion can be supported.',
+  }
+  if (index < 0) return {
+    ...base, status: 'demo_question_unavailable',
+    answer: 'This public demo supports the five sample questions only. Start a new conversation to select an example. Arbitrary questions require the local AI backend.',
+  }
+  if (index === 0 || index === 1) {
+    const dashboard = await api.getDashboard()
+    if (index === 0) return {
+      ...base, route: 'priority',
+      priorities: dashboard.priorities.slice(0, 3),
+      answer: 'These are the three highest-ranked issues in the saved demo snapshot, based on severity, frequency and negative sentiment.',
+    }
+    const m = dashboard.metrics
+    return { ...base, route: 'metrics', metrics: m,
+      answer: `The snapshot contains ${m.total_feedback} feedback records, of which ${m.processed_feedback} are processed. ${m.negative_feedback} are negative, ${m.positive_feedback} positive and ${m.neutral_feedback} neutral. These are feedback records, not unique customers.`,
+    }
+  }
+  const inbox = await api.getFeedback()
+  const password = index === 2
+  const rows = inbox.feedback.filter(row => row.status === 'processed' &&
+    (password ? /password reset|reset my password|forgot password/i : /pdf/i).test(row.raw_feedback))
+  const sources = rows.map(row => ({ ...row, feedback_id: row.id, feedback: row.raw_feedback }))
+  const ids = sources.map(row => row.feedback_id)
+  if (!ids.length) return { ...base, status: 'insufficient_evidence', answer: 'No matching example records are available in this snapshot.' }
+  const insight = password
+    ? 'Feedback describes missing password recovery emails and a malfunctioning recovery flow.'
+    : 'Feedback describes application crashes during PDF uploads.'
+  return {
+    ...base, sources, citations: ids, evidence_count: ids.length,
+    answer: `${insight} The underlying technical root cause is not established by these reports.`,
+    key_insights: [{ insight, feedback_ids: ids }],
+    recommendations: [{
+      action: password ? 'Investigate password recovery and email delivery' : 'Reproduce PDF upload crashes and inspect error logs',
+      reason: 'The reported symptoms warrant investigation; the root cause still needs validation.',
+      feedback_ids: ids,
+    }],
+  }
+}
 
 // Track active requests across Copilot route changes.
 const pendingRequests = new Set()
@@ -247,6 +309,7 @@ function CopilotAnswer({ result }) {
 
         <span className="rounded-md bg-indigo-50 px-2 py-1 text-[11px] font-medium text-indigo-600">
           {routeLabels[result.route] || 'Product intelligence'}
+          {result.demo_mode && ' · Demo example'}
         </span>
 
       </div>
@@ -507,7 +570,9 @@ function CopilotAnswer({ result }) {
         <ShieldCheck size={13} />
 
         <span>
-          {result.route === 'semantic'
+          {result.demo_mode
+            ? 'Saved snapshot · No live AI or vector retrieval'
+            : result.route === 'semantic'
             ? `${result.evidence_count ?? 0} retrieved feedback records`
             : `Data source: ${result.data_source || 'Workspace data'}`}
         </span>
@@ -683,7 +748,9 @@ export default function AICopilot() {
     }
 
     try {
-      const result = await api.askCopilot(text)
+      const result = IS_PUBLIC_DEMO
+        ? await getDemoAnswer(text)
+        : await api.askCopilot(text)
 
       const completed = {
         ...updated,
@@ -906,7 +973,7 @@ export default function AICopilot() {
               {/* Suggested questions */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 
-                {suggestions.map(item => (
+                {(IS_PUBLIC_DEMO ? demoSuggestions : suggestions).map(item => (
                   <button
                     key={item.title}
                     onClick={() => askQuestion(item.question)}
@@ -939,7 +1006,7 @@ export default function AICopilot() {
                   className="shrink-0 text-indigo-600"
                 />
 
-                Answers are restricted when supporting evidence is insufficient.
+                {IS_PUBLIC_DEMO ? 'Choose a sample question to explore saved evidence and example guardrails. No live AI is used.' : 'Answers are restricted when supporting evidence is insufficient.'}
 
               </div>
 
@@ -1130,7 +1197,7 @@ export default function AICopilot() {
 
                   </div>
 
-                  Analyzing workspace data...
+                  {IS_PUBLIC_DEMO ? 'Loading demo example...' : 'Analyzing workspace data...'}
 
                 </div>
               )}
@@ -1177,7 +1244,7 @@ export default function AICopilot() {
                 }}
                 maxLength={1000}
                 rows={2}
-                placeholder="Ask a question about your product feedback..."
+                placeholder={IS_PUBLIC_DEMO ? "Enter an exact sample question or choose one on the home screen..." : "Ask a question about your product feedback..."}
                 aria-label="Ask AI Copilot"
                 className="min-w-0 flex-1 resize-none bg-transparent text-sm leading-relaxed outline-none"
               />
@@ -1214,7 +1281,7 @@ export default function AICopilot() {
             </div>
 
             <p className="mt-2 text-center text-[11px] text-slate-400">
-              Each question is analyzed independently. Conversations are saved on this browser.
+              {IS_PUBLIC_DEMO ? 'Sample questions only · Snapshot-based examples · History saved on this browser.' : 'Each question is analyzed independently. Conversations are saved on this browser.'}
             </p>
 
           </form>

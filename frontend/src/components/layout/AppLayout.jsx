@@ -12,10 +12,14 @@ import {
   ChevronRight,
   ArrowLeft,
   ArrowRight,
+  Info,
+  LockKeyhole,
 } from 'lucide-react'
 
 import Sidebar from './Sidebar'
 import Footer from './Footer'
+
+const IS_PUBLIC_DEMO = import.meta.env.PROD
 
 const pageNames = {
   '/': 'Overview',
@@ -43,6 +47,16 @@ export default function AppLayout() {
   const pageName = isConversation
     ? 'AI Copilot'
     : pageNames[pathname] || 'Workspace'
+
+  const demoNotice = isCopilot
+    ? 'Live AI generation is available in the local workspace.'
+    : pathname === '/import'
+      ? 'Feedback submissions are disabled in the public demo.'
+      : pathname === '/logs'
+        ? 'Live processing logs are available in the local workspace.'
+        : pathname === '/settings'
+          ? 'Live backend configuration is available in the local workspace.'
+          : 'Explore product insights generated from synthetic customer feedback.'
 
   useEffect(() => {
     window.scrollTo({
@@ -121,7 +135,6 @@ export default function AppLayout() {
               />
 
               {isConversation ? (
-
                 <>
                   <Link
                     to="/copilot"
@@ -139,13 +152,10 @@ export default function AppLayout() {
                     Conversation
                   </span>
                 </>
-
               ) : (
-
                 <span className="truncate font-medium text-slate-800">
                   {pageName}
                 </span>
-
               )}
 
             </nav>
@@ -158,10 +168,19 @@ export default function AppLayout() {
 
             <div className="hidden items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1.5 sm:flex">
 
-              <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+              {IS_PUBLIC_DEMO ? (
+                <LockKeyhole
+                  size={12}
+                  className="text-slate-500"
+                />
+              ) : (
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              )}
 
               <span className="text-[11px] font-medium text-slate-600">
-                Demo workspace
+                {IS_PUBLIC_DEMO
+                  ? 'Public demo · Read-only'
+                  : 'Live workspace'}
               </span>
 
             </div>
@@ -177,6 +196,46 @@ export default function AppLayout() {
           </div>
 
         </header>
+
+        {/* Public demo notice */}
+
+        {IS_PUBLIC_DEMO && (
+          <div className="border-b border-indigo-100 bg-indigo-50/60 px-5 py-2.5 lg:px-8">
+
+            <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+
+              <div className="flex items-center gap-2.5">
+
+                <Info
+                  size={15}
+                  className="shrink-0 text-indigo-600"
+                />
+
+                <p className="text-xs leading-relaxed text-slate-600">
+
+                  <span className="mr-1.5 font-semibold text-indigo-700">
+                    Public demo.
+                  </span>
+
+                  {demoNotice}
+
+                </p>
+
+              </div>
+
+              <a
+                href="https://github.com/PrashantSharmaIt/signalstack-ai"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="shrink-0 text-xs font-medium text-indigo-600 hover:text-indigo-800"
+              >
+                View source code ↗
+              </a>
+
+            </div>
+
+          </div>
+        )}
 
         {/* Page content */}
 
