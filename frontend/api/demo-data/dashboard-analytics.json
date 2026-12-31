@@ -1,0 +1,194 @@
+{
+  "success": true,
+  "status": "completed",
+  "generated_at": "2026-12-31T16:36:19.477Z",
+  "timezone": "Asia/Kolkata",
+  "daily_activity": [
+    {
+      "activity_date": "2026-12-24",
+      "total_feedback": 5,
+      "processed_feedback": 5,
+      "pending_feedback": 0,
+      "failed_feedback": 0
+    },
+    {
+      "activity_date": "2026-12-25",
+      "total_feedback": 1,
+      "processed_feedback": 0,
+      "pending_feedback": 0,
+      "failed_feedback": 1
+    },
+    {
+      "activity_date": "2026-12-26",
+      "total_feedback": 9,
+      "processed_feedback": 9,
+      "pending_feedback": 0,
+      "failed_feedback": 0
+    },
+    {
+      "activity_date": "2026-12-27",
+      "total_feedback": 7,
+      "processed_feedback": 7,
+      "pending_feedback": 0,
+      "failed_feedback": 0
+    },
+    {
+      "activity_date": "2026-12-28",
+      "total_feedback": 4,
+      "processed_feedback": 4,
+      "pending_feedback": 0,
+      "failed_feedback": 0
+    }
+  ],
+  "category_breakdown": [
+    {
+      "category": "Bug",
+      "feedback_count": 10,
+      "average_severity": 4.5
+    },
+    {
+      "category": "Feature Request",
+      "feedback_count": 5,
+      "average_severity": 1.6
+    },
+    {
+      "category": "UX Issue",
+      "feedback_count": 5,
+      "average_severity": 2.8
+    },
+    {
+      "category": "Other",
+      "feedback_count": 3,
+      "average_severity": 1
+    },
+    {
+      "category": "Praise",
+      "feedback_count": 2,
+      "average_severity": 1
+    }
+  ],
+  "product_area_breakdown": [
+    {
+      "product_area": "Authentication",
+      "feedback_count": 5,
+      "negative_feedback": 5,
+      "average_severity": 4.8
+    },
+    {
+      "product_area": "Analytics Dashboard",
+      "feedback_count": 2,
+      "negative_feedback": 2,
+      "average_severity": 3
+    },
+    {
+      "product_area": "Dashboard",
+      "feedback_count": 2,
+      "negative_feedback": 0,
+      "average_severity": 1
+    },
+    {
+      "product_area": "Document Upload",
+      "feedback_count": 2,
+      "negative_feedback": 2,
+      "average_severity": 4
+    },
+    {
+      "product_area": "PDF Upload",
+      "feedback_count": 2,
+      "negative_feedback": 2,
+      "average_severity": 4.5
+    },
+    {
+      "product_area": "Search",
+      "feedback_count": 2,
+      "negative_feedback": 0,
+      "average_severity": 1
+    },
+    {
+      "product_area": "User Interface",
+      "feedback_count": 2,
+      "negative_feedback": 0,
+      "average_severity": 2
+    },
+    {
+      "product_area": "Account Security",
+      "feedback_count": 1,
+      "negative_feedback": 0,
+      "average_severity": 2
+    },
+    {
+      "product_area": "Analytics Reports",
+      "feedback_count": 1,
+      "negative_feedback": 0,
+      "average_severity": 2
+    },
+    {
+      "product_area": "Checkout",
+      "feedback_count": 1,
+      "negative_feedback": 1,
+      "average_severity": 3
+    },
+    {
+      "product_area": "General",
+      "feedback_count": 1,
+      "negative_feedback": 0,
+      "average_severity": 1
+    },
+    {
+      "product_area": "Mobile App / Authentication",
+      "feedback_count": 1,
+      "negative_feedback": 1,
+      "average_severity": 4
+    },
+    {
+      "product_area": "N/A",
+      "feedback_count": 1,
+      "negative_feedback": 0,
+      "average_severity": 1
+    },
+    {
+      "product_area": "Navigation",
+      "feedback_count": 1,
+      "negative_feedback": 1,
+      "average_severity": 3
+    },
+    {
+      "product_area": "Unknown",
+      "feedback_count": 1,
+      "negative_feedback": 0,
+      "average_severity": 1
+    }
+  ],
+  "source_breakdown": [
+    {
+      "source": "manual",
+      "feedback_count": 9
+    },
+    {
+      "source": "review",
+      "feedback_count": 6
+    },
+    {
+      "source": "csv",
+      "feedback_count": 4
+    },
+    {
+      "source": "support",
+      "feedback_count": 4
+    },
+    {
+      "source": "email",
+      "feedback_count": 2
+    },
+    {
+      "source": "survey",
+      "feedback_count": 1
+    }
+  ],
+  "summary": {
+    "activity_days": 5,
+    "total_categories": 5,
+    "total_product_areas": 15,
+    "total_sources": 6
+  }
+}

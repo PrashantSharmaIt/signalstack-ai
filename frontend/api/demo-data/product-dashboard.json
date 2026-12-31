@@ -1,0 +1,240 @@
+{
+  "success": true,
+  "status": "completed",
+  "generated_at": "2026-12-31T16:36:16.355Z",
+  "metrics": {
+    "total_feedback": 26,
+    "processed_feedback": 25,
+    "pending_feedback": 0,
+    "failed_feedback": 1,
+    "negative_feedback": 14,
+    "positive_feedback": 2,
+    "neutral_feedback": 9,
+    "total_clusters": 13,
+    "average_severity": 2.88
+  },
+  "sentiment_distribution": [
+    {
+      "sentiment": "Positive",
+      "count": 2
+    },
+    {
+      "sentiment": "Negative",
+      "count": 14
+    },
+    {
+      "sentiment": "Neutral",
+      "count": 9
+    }
+  ],
+  "priorities": [
+    {
+      "cluster_id": "97e2d657-ff07-4569-94d6-aed0b71dee21",
+      "cluster_name": "Investigate and resolve the failure of password reset emails to deliver, as it is blocking user access.",
+      "feedback_count": 5,
+      "average_severity": 4.8,
+      "negative_ratio": 1,
+      "priority_score": 98
+    },
+    {
+      "cluster_id": "450fcc90-b7e5-4925-a11d-e22adc94235d",
+      "cluster_name": "The application consistently crashes when users attempt to upload PDF documents.",
+      "feedback_count": 4,
+      "average_severity": 4.25,
+      "negative_ratio": 1,
+      "priority_score": 86.5
+    },
+    {
+      "cluster_id": "a9430c27-062f-4424-83b8-a263527a5c4a",
+      "cluster_name": "Investigate and resolve the session persistence bug that causes users to be logged out when navigating between screens in the mobile application.",
+      "feedback_count": 1,
+      "average_severity": 4,
+      "negative_ratio": 1,
+      "priority_score": 66
+    },
+    {
+      "cluster_id": "c6ede1ce-ee0c-4883-8cad-94dd960a4bed",
+      "cluster_name": "Optimize the loading performance of the analytics section dashboard to resolve user delays.",
+      "feedback_count": 2,
+      "average_severity": 3,
+      "negative_ratio": 1,
+      "priority_score": 62
+    },
+    {
+      "cluster_id": "eee2554a-3091-4098-82f7-c6a35d41af7d",
+      "cluster_name": "Streamline and simplify the checkout workflow to reduce user confusion and processing time.",
+      "feedback_count": 2,
+      "average_severity": 3,
+      "negative_ratio": 1,
+      "priority_score": 62
+    },
+    {
+      "cluster_id": "48d5e6dd-398b-4a11-9b53-45640b2c4583",
+      "cluster_name": "The user is requesting the implementation of a dark mode theme for the dashboard.",
+      "feedback_count": 3,
+      "average_severity": 1.3333333333333333,
+      "negative_ratio": 0,
+      "priority_score": 31.33
+    },
+    {
+      "cluster_id": "0a1fb6c8-d233-4bb4-a659-7a559f2c3b75",
+      "cluster_name": "The user requested general improvements or corrections to the user interface.",
+      "feedback_count": 1,
+      "average_severity": 2,
+      "negative_ratio": 0,
+      "priority_score": 26
+    },
+    {
+      "cluster_id": "27305717-52ac-48a4-a883-b4082c5be660",
+      "cluster_name": "The user is requesting the implementation of two-factor authentication to improve account security.",
+      "feedback_count": 1,
+      "average_severity": 2,
+      "negative_ratio": 0,
+      "priority_score": 26
+    },
+    {
+      "cluster_id": "e89f161a-58f5-4e82-b646-1a5b08aad005",
+      "cluster_name": "Implement Excel export functionality for analytics reports.",
+      "feedback_count": 1,
+      "average_severity": 2,
+      "negative_ratio": 0,
+      "priority_score": 26
+    }
+  ],
+  "clusters": [
+    {
+      "id": "97e2d657-ff07-4569-94d6-aed0b71dee21",
+      "cluster_name": "Investigate and resolve the failure of password reset emails to deliver, as it is blocking user access.",
+      "description": "Unable to reset my password. The reset link never arrives.",
+      "feedback_count": 5,
+      "average_severity": 4.8,
+      "status": "active",
+      "created_at": "2026-12-26T05:24:42.516797+00:00",
+      "updated_at": "2026-12-28T03:58:18.469222+00:00"
+    },
+    {
+      "id": "450fcc90-b7e5-4925-a11d-e22adc94235d",
+      "cluster_name": "The application consistently crashes when users attempt to upload PDF documents.",
+      "description": "The app crashes every time I try to upload a PDF.",
+      "feedback_count": 4,
+      "average_severity": 4.25,
+      "status": "active",
+      "created_at": "2026-12-26T05:24:48.228938+00:00",
+      "updated_at": "2026-12-27T09:44:56.592057+00:00"
+    },
+    {
+      "id": "48d5e6dd-398b-4a11-9b53-45640b2c4583",
+      "cluster_name": "The user is requesting the implementation of a dark mode theme for the dashboard.",
+      "description": "Please add dark mode to the dashboard.",
+      "feedback_count": 3,
+      "average_severity": 1.33333333333333,
+      "status": "active",
+      "created_at": "2026-12-26T05:24:37.534892+00:00",
+      "updated_at": "2026-12-27T09:44:53.03572+00:00"
+    },
+    {
+      "id": "bfb08ab4-0668-4078-8f18-e551dfb60d43",
+      "cluster_name": "The customer expressed high satisfaction with the recently released search functionality.",
+      "description": "Really impressed with the new search feature.",
+      "feedback_count": 2,
+      "average_severity": 1,
+      "status": "active",
+      "created_at": "2026-12-26T05:24:44.668964+00:00",
+      "updated_at": "2026-12-27T09:44:57.980078+00:00"
+    },
+    {
+      "id": "c6ede1ce-ee0c-4883-8cad-94dd960a4bed",
+      "cluster_name": "Optimize the loading performance of the analytics section dashboard to resolve user delays.",
+      "description": "The dashboard takes too long to load when I open the analytics section.",
+      "feedback_count": 2,
+      "average_severity": 3,
+      "status": "active",
+      "created_at": "2026-12-26T13:32:19.619504+00:00",
+      "updated_at": "2026-12-27T06:44:05.205053+00:00"
+    },
+    {
+      "id": "eee2554a-3091-4098-82f7-c6a35d41af7d",
+      "cluster_name": "Streamline and simplify the checkout workflow to reduce user confusion and processing time.",
+      "description": "The checkout process is confusing and takes too long.",
+      "feedback_count": 2,
+      "average_severity": 3,
+      "status": "active",
+      "created_at": "2026-12-26T05:24:40.223522+00:00",
+      "updated_at": "2026-12-27T09:44:51.638691+00:00"
+    },
+    {
+      "id": "0a1fb6c8-d233-4bb4-a659-7a559f2c3b75",
+      "cluster_name": "The user requested general improvements or corrections to the user interface.",
+      "description": "UI fixes",
+      "feedback_count": 1,
+      "average_severity": 2,
+      "status": "active",
+      "created_at": "2026-12-28T03:57:02.968674+00:00",
+      "updated_at": "2026-12-28T03:57:03.829528+00:00"
+    },
+    {
+      "id": "0f7d0eef-e5d4-424e-8f74-369daf098998",
+      "cluster_name": "The user submitted a test entry with no specific feedback.",
+      "description": "Testing",
+      "feedback_count": 1,
+      "average_severity": 1,
+      "status": "active",
+      "created_at": "2026-12-28T03:56:34.902+00:00",
+      "updated_at": "2026-12-28T03:56:36.457201+00:00"
+    },
+    {
+      "id": "27305717-52ac-48a4-a883-b4082c5be660",
+      "cluster_name": "The user is requesting the implementation of two-factor authentication to improve account security.",
+      "description": "Please introduce two-factor authentication for account security.",
+      "feedback_count": 1,
+      "average_severity": 2,
+      "status": "active",
+      "created_at": "2026-12-27T06:44:06.197461+00:00",
+      "updated_at": "2026-12-27T06:44:07.851933+00:00"
+    },
+    {
+      "id": "30f9fa9c-b6a9-437e-9a6b-cc2e25259cfb",
+      "cluster_name": "The feedback provided contains unintelligible text and cannot be categorized into a specific product issue.",
+      "description": "scaassssssssssssssss",
+      "feedback_count": 1,
+      "average_severity": 1,
+      "status": "active",
+      "created_at": "2026-12-27T06:44:09.358637+00:00",
+      "updated_at": "2026-12-27T06:44:10.295742+00:00"
+    },
+    {
+      "id": "a9430c27-062f-4424-83b8-a263527a5c4a",
+      "cluster_name": "Investigate and resolve the session persistence bug that causes users to be logged out when navigating between screens in the mobile application.",
+      "description": "The mobile application logs me out every time I switch between screens.",
+      "feedback_count": 1,
+      "average_severity": 4,
+      "status": "active",
+      "created_at": "2026-12-26T14:35:20.796403+00:00",
+      "updated_at": "2026-12-26T14:35:22.487315+00:00"
+    },
+    {
+      "id": "d3fcc28e-d762-4d37-b870-ed4ce48315cf",
+      "cluster_name": "The feedback consists of unintelligible text.",
+      "description": "aknkx anc",
+      "feedback_count": 1,
+      "average_severity": 1,
+      "status": "active",
+      "created_at": "2026-12-27T09:41:45.902055+00:00",
+      "updated_at": "2026-12-27T09:41:46.690914+00:00"
+    },
+    {
+      "id": "e89f161a-58f5-4e82-b646-1a5b08aad005",
+      "cluster_name": "Implement Excel export functionality for analytics reports.",
+      "description": "Please add an option to export analytics reports in Excel format.",
+      "feedback_count": 1,
+      "average_severity": 2,
+      "status": "active",
+      "created_at": "2026-12-26T15:32:45.427214+00:00",
+      "updated_at": "2026-12-26T15:32:47.569645+00:00"
+    }
+  ],
+  "summary": {
+    "total_clusters": 13,
+    "priority_issues": 9
+  }
+}
